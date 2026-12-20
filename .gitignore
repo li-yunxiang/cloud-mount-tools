@@ -1,0 +1,5 @@
+# 登录 token / 配置 / 缓存，绝不能提交
+*.token
+rclone.conf
+.cache/
+__pycache__/
