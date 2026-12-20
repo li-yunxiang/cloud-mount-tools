@@ -22,6 +22,9 @@ EXCLUDES=(
 
 PASS_FILE="$HOME/.restic-onedrive-password"
 EXCLUDE_FILE="$HOME/.restic-onedrive-excludes"
+CONFIG_FILE="$HOME/.restic-onedrive-config"
+# 已保存的设置（备份目录等）优先于脚本顶部默认值
+[ -f "$CONFIG_FILE" ] && . "$CONFIG_FILE"
 LOG_FILE="/var/log/restic-onedrive.log"
 SELF="$(readlink -f "$0")"
 
@@ -56,6 +59,15 @@ cmd_install() {
     echo "==> 初始化仓库 $REPO"
     restic init
   fi
+  echo "==> 设置备份目录"
+  read -rp "要备份的目录 [默认 $BACKUP_DIR，直接回车用默认]: " CUSTOM_DIR
+  [ -n "$CUSTOM_DIR" ] && BACKUP_DIR="$CUSTOM_DIR"
+  if [ ! -d "$BACKUP_DIR" ]; then
+    echo "目录 $BACKUP_DIR 不存在，正在创建"
+    mkdir -p "$BACKUP_DIR"
+  fi
+  printf 'BACKUP_DIR=%q\n' "$BACKUP_DIR" > "$CONFIG_FILE"
+  echo "备份目录: $BACKUP_DIR（已存到 $CONFIG_FILE）"
   echo "==> 设置排除目录（不备份的路径，每行一个）"
   echo "默认排除:"
   printf '  %s\n' /data/115/p115fuse /data/clouddrive2/cloudnas /data/115-test '*.log'
