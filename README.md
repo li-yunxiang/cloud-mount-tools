@@ -8,6 +8,7 @@
 | 网盘 | 工具 | 平台 | 说明 |
 |---|---|---|---|
 | OneDrive | [onedrive/onedrive-mount.sh](onedrive/onedrive-mount.sh) | Linux | rclone 挂载指定目录，免 Windows 授权 |
+| OneDrive 备份 | [onedrive/backup-onedrive.sh](onedrive/backup-onedrive.sh) | Linux | restic 增量备份到 OneDrive，每天定时 |
 | 115 网盘 | [p115fuse-mount](https://github.com/li-yunxiang/p115fuse-mount) | Linux Docker / Windows | 独立仓库，只挂指定目录、可读写、扫码登录 |
 
 ## OneDrive（Linux）
@@ -20,6 +21,20 @@ bash onedrive/onedrive-mount.sh servers/bj /mnt/onedrive-bj
 不带参数默认挂根目录到 `/mnt/onedrive`。
 rclone 用官方脚本装最新版；授权在服务器上出链接，
 任意浏览器登录后粘回 URL 拿 token，不用在 Windows 装 rclone。
+
+## OneDrive 自动备份（Linux）
+
+```bash
+bash onedrive/backup-onedrive.sh install   # 首次部署：装 restic、建仓库、装定时任务
+bash onedrive/backup-onedrive.sh run       # 立即备份一次
+bash onedrive/backup-onedrive.sh status    # 看快照
+bash onedrive/backup-onedrive.sh uninstall # 删定时任务
+```
+
+默认每天 03:30 把 `/data` 增量备份到 `onedrive:servers/bj-aliyun`，
+限速约 16Mbps，保留 7 天 / 4 周 / 6 月，周日 prune。
+备份目录、仓库路径、排除项改脚本顶部配置区。
+仓库密码存 `~/.restic-onedrive-password`（权限 600），丢了备份无法恢复。
 
 ## 免责声明
 
