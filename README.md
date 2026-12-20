@@ -47,6 +47,7 @@ bash onedrive/backup-onedrive.sh uninstall # 删定时任务
 限速约 16Mbps，保留 7 天 / 4 周 / 6 月，周日 prune。
 备份目录、仓库路径、排除项改脚本顶部配置区。
 仓库密码存 `~/.restic-onedrive-password`（权限 600），丢了备份无法恢复。
+恢复方法（Linux / Windows）见 [onedrive/RESTORE.md](onedrive/RESTORE.md)。
 
 ## 免责声明
 

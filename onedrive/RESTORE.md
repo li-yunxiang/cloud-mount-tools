@@ -38,7 +38,7 @@ restic restore latest --target /tmp/restore --include /data/某个文件
 PowerShell 里运行（在 restic.exe 所在目录）：
 
 ```powershell
-$env:RESTIC_PASSWORD = "你的仓库密码"
+# 不要把密码写进命令（会进 PowerShell 历史）；不设密码变量，restic 会提示隐藏输入
 .\restic.exe -r "$env:USERPROFILE\OneDrive\servers\bj-aliyun" snapshots
 .\restic.exe -r "$env:USERPROFILE\OneDrive\servers\bj-aliyun" restore latest --target "E:\restore"
 ```
@@ -55,7 +55,7 @@ $env:RESTIC_PASSWORD = "你的仓库密码"
 
 ```powershell
 $env:RESTIC_REPOSITORY = "rclone:onedrive:servers/bj-aliyun"
-$env:RESTIC_PASSWORD = "你的仓库密码"
+# 同上，密码在 restic 提示时隐藏输入，不要写进命令
 .\restic.exe snapshots
 .\restic.exe restore latest --target "E:\restore"
 ```
