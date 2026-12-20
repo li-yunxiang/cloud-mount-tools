@@ -17,12 +17,26 @@
 bash onedrive/onedrive-mount.sh servers/bj /mnt/onedrive-bj
 ```
 
+服务器上直接下载运行（公网 raw 链接）：
+
+```bash
+curl -O https://raw.githubusercontent.com/li-yunxiang/cloud-mount-tools/main/onedrive/onedrive-mount.sh
+bash onedrive-mount.sh servers/bj /mnt/onedrive-bj
+```
+
 运行后选：1 安装 / 2 修复 / 3 卸载 / 4 全部清理。
 不带参数默认挂根目录到 `/mnt/onedrive`。
 rclone 用官方脚本装最新版；授权在服务器上出链接，
 任意浏览器登录后粘回 URL 拿 token，不用在 Windows 装 rclone。
 
 ## OneDrive 自动备份（Linux）
+
+服务器上直接下载运行（公网 raw 链接）：
+
+```bash
+curl -O https://raw.githubusercontent.com/li-yunxiang/cloud-mount-tools/main/onedrive/backup-onedrive.sh
+bash backup-onedrive.sh install
+```
 
 ```bash
 bash onedrive/backup-onedrive.sh install   # 首次部署：装 restic、建仓库、装定时任务
