@@ -21,6 +21,7 @@ EXCLUDES=(
 # ======================
 
 PASS_FILE="$HOME/.restic-onedrive-password"
+EXCLUDE_FILE="$HOME/.restic-onedrive-excludes"
 LOG_FILE="/var/log/restic-onedrive.log"
 SELF="$(readlink -f "$0")"
 
@@ -55,6 +56,17 @@ cmd_install() {
     echo "==> 初始化仓库 $REPO"
     restic init
   fi
+  echo "==> 设置排除目录（不备份的路径，每行一个）"
+  echo "默认排除:"
+  printf '  %s\n' /data/115/p115fuse /data/clouddrive2/cloudnas /data/115-test '*.log'
+  read -rp "直接回车用默认，或输入自定义排除（空格分隔多个）: " CUSTOM_EXCLUDES
+  if [ -n "$CUSTOM_EXCLUDES" ]; then
+    printf '%s\n' $CUSTOM_EXCLUDES > "$EXCLUDE_FILE"
+  else
+    printf '%s\n' /data/115/p115fuse /data/clouddrive2/cloudnas /data/115-test '*.log' > "$EXCLUDE_FILE"
+  fi
+  echo "排除清单已存到 $EXCLUDE_FILE，之后直接改这个文件也行:"
+  cat "$EXCLUDE_FILE"
   echo "==> 安装定时任务（$CRON_TIME）"
   ( crontab -l 2>/dev/null | grep -v "backup-onedrive.sh" || true
     echo "$CRON_TIME bash $SELF run >> $LOG_FILE 2>&1" ) | crontab -
@@ -70,6 +82,13 @@ cmd_run() {
   echo "[$(date '+%F %T')] 开始备份 $BACKUP_DIR -> $REPO"
   LIMIT=()
   [ "$LIMIT_UPLOAD_KBPS" -gt 0 ] && LIMIT=(--limit-upload "$LIMIT_UPLOAD_KBPS")
+  if [ -f "$EXCLUDE_FILE" ]; then
+    EXCLUDES=()
+    while IFS= read -r line; do
+      [ -n "$line" ] && EXCLUDES+=(--exclude "$line")
+    done < "$EXCLUDE_FILE"
+  fi
+  echo "排除目录: ${EXCLUDES[*]:-无}"
   restic backup "$BACKUP_DIR" "${EXCLUDES[@]}" "${LIMIT[@]}"
   echo "[$(date '+%F %T')] 清理旧快照（保留 7天/4周/6月）"
   restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6
